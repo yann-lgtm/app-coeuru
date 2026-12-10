@@ -14,7 +14,7 @@
         "UIBackgroundModes": [
           "audio"
         ],
-        "NSLocalNetworkUsageDescription": "Lecteur se connecte à ton Mac sur le Wi-Fi pour copier tes morceaux.",
+        "NSLocalNetworkUsageDescription": "Lecteur se connecte à ton Mac et au Raspberry du studio sur le Wi-Fi, pour copier tes morceaux et commander la télé.",
         "NSPhotoLibraryAddUsageDescription": "Lecteur enregistre dans Photos les images que tu choisis de garder.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true

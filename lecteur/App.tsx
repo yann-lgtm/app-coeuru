@@ -18,6 +18,7 @@ import {
   synchroniserAvecMac,
 } from './src/bibliotheque';
 import VuePhotos from './src/VuePhotos';
+import VueStudio from './src/VueStudio';
 import { Album, listerAlbums, synchroniserPhotos } from './src/photos';
 import {
   Bibliotheque,
@@ -83,7 +84,7 @@ function Lecteur() {
   const [bibliotheques, setBibliotheques] = useState<Bibliotheque[]>([]);
   const [vue, setVue] = useState<string>('tout');
   const [contexteLecture, setContexteLecture] = useState<string>('tout');
-  const [espace, setEspace] = useState<'musique' | 'photos'>('musique');
+  const [espace, setEspace] = useState<'compagnon' | 'musique' | 'photos'>('musique');
   const [albums, setAlbums] = useState<Album[]>([]);
 
   const recharger = useCallback(async () => {
@@ -482,8 +483,9 @@ function Lecteur() {
 
       <View style={styles.entete}>
         <Text style={styles.titreApp}>Lecteur</Text>
-        <View style={styles.boutonsEntete}>
+        <View style={[styles.boutonsEntete, espace === 'compagnon' && styles.cache]}>
           <Pressable
+            disabled={espace === 'compagnon'}
             onPress={synchroniser}
             onLongPress={demanderAdresse}
             style={({ pressed }) => [styles.boutonAjouter, pressed && styles.appuye]}
@@ -500,22 +502,24 @@ function Lecteur() {
       {synchro && <Text style={styles.bandeauSynchro}>{synchro}</Text>}
 
       <View style={styles.espaces}>
-        {(['musique', 'photos'] as const).map((e) => (
+        {(['compagnon', 'musique', 'photos'] as const).map((e) => (
           <Pressable
             key={e}
             onPress={() => setEspace(e)}
             accessibilityState={{ selected: espace === e }}
             style={[styles.espace, espace === e && styles.espaceActif]}
           >
-            <Ionicons name={e === 'musique' ? 'musical-notes' : 'images'} size={20} color={espace === e ? '#0B0B0D' : '#C8C8CE'} />
+            <Ionicons name={ICONES_ESPACES[e]} size={18} color={espace === e ? '#0B0B0D' : '#C8C8CE'} />
             <Text style={[styles.espaceTexte, espace === e && styles.espaceTexteActif]}>
-              {e === 'musique' ? 'Musique' : 'Photos'}
+              {NOMS_ESPACES[e]}
             </Text>
           </Pressable>
         ))}
       </View>
 
-      {espace === 'photos' ? (
+      {espace === 'compagnon' ? (
+        <VueStudio />
+      ) : espace === 'photos' ? (
         <VuePhotos albums={albums} onChangement={recharger} />
       ) : (
       <>
@@ -585,7 +589,8 @@ function Lecteur() {
       </>
       )}
 
-      <View style={styles.panneau}>
+      {/* Dans « Compagnon », le lecteur ne prend la place que s'il joue. */}
+      <View style={[styles.panneau, espace === 'compagnon' && !status.playing && styles.retire]}>
         <Pressable
           onPress={() => morceauCourant && setPleinEcran(true)}
           style={({ pressed }) => [styles.enCoursLigne, pressed && styles.appuye]}
@@ -690,6 +695,9 @@ function Lecteur() {
 }
 
 type NomIcone = keyof typeof Ionicons.glyphMap;
+
+const NOMS_ESPACES = { compagnon: 'Compagnon', musique: 'Musique', photos: 'Photos' };
+const ICONES_ESPACES = { compagnon: 'happy', musique: 'musical-notes', photos: 'images' } as const;
 
 function Onglet({
   libelle,
@@ -849,10 +857,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 6,
   },
   espaceActif: { backgroundColor: ACCENT },
-  espaceTexte: { color: '#C8C8CE', fontSize: 17, fontWeight: '600' },
+  espaceTexte: { color: '#C8C8CE', fontSize: 15, fontWeight: '600' },
   espaceTexteActif: { color: '#0B0B0D' },
   onglets: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   onglet: {
@@ -870,6 +878,8 @@ const styles = StyleSheet.create({
   boutonAjouter: { backgroundColor: '#1F1F24', paddingHorizontal: 18, paddingVertical: 12, borderRadius: 14 },
   texteAjouter: { color: ACCENT, fontSize: 18, fontWeight: '600' },
   appuye: { opacity: 0.55 },
+  cache: { opacity: 0 },
+  retire: { display: 'none' },
 
   listeVide: { flexGrow: 1 },
   vide: { flex: 1, justifyContent: 'center', paddingHorizontal: 32 },

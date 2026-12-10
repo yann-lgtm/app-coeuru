@@ -54,3 +54,11 @@ cd ~/Desktop/Projets/app-coeuru-lecteur/lecteur && npx expo start --go --offline
 
 Fabriquée dans le cloud par EAS (pas besoin de Xcode), avec le compte développeur
 Apple de Yann. Voir `eas.json`.
+
+## L'onglet Compagnon (10/12/2026)
+
+La télécommande du studio dans l'appli : écran de la télé (Vitrine, Séance photo, Iris), séance de
+photo d'identité, fin de séance, et « parler à Lueur / Morris » (le micro du studio écoute la
+phrase suivante). Les ordres sont ceux de la page web du Raspberry (`src/studio.ts`, port 8080).
+Marche au Wi-Fi du studio, ou à distance avec Tailscale. Appui long sur la ligne d'état pour
+changer l'adresse.
