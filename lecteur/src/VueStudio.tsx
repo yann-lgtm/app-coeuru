@@ -12,6 +12,7 @@ import {
   fermerSeance,
   lireAdresseStudio,
   lireEtat,
+  manette,
   ouvrirIdentite,
   parlerA,
 } from './studio';
@@ -75,6 +76,11 @@ export default function VueStudio() {
     }
   };
 
+  // Sans relecture de l'état : les appuis doivent s'enchaîner vite.
+  const piloter = (geste: 'avant' | 'apres' | 'direct') => {
+    manette(geste).catch(() => setMessage('Le studio ne répond pas.'));
+  };
+
   const changerAdresse = async () => {
     Alert.prompt(
       'Adresse du studio',
@@ -134,6 +140,21 @@ export default function VueStudio() {
           onPress={() => ordonner(() => afficher(e.mode))}
         />
       ))}
+
+      {etat?.mode === 'seance' && (
+        <>
+          <Text style={styles.rubrique}>Manette</Text>
+          <View style={styles.paire}>
+            <View style={styles.moitie}>
+              <Bouton icone="chevron-back" libelle="Précédente" onPress={() => piloter('avant')} />
+            </View>
+            <View style={styles.moitie}>
+              <Bouton icone="chevron-forward" libelle="Suivante" onPress={() => piloter('apres')} />
+            </View>
+          </View>
+          <Bouton icone="radio" libelle="Revenir au direct" onPress={() => piloter('direct')} />
+        </>
+      )}
 
       <Text style={styles.rubrique}>Séance</Text>
       <Bouton icone="id-card" libelle="Photo d’identité" inactif={!etat} onPress={() => setIdentite(true)} />
