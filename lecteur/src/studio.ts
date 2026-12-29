@@ -111,3 +111,6 @@ export const ouvrirIdentite = (nom: string, motif: string, precision: string) =>
 export const fermerSeance = () => demander('/api/seance', { action: 'fermer' });
 
 export const parlerA = (qui: 'lueur' | 'diaph') => demander('/api/compagnon/ecouter', { qui });
+
+/** Manette : passer d'une photo à l'autre sur la télé, pendant la séance. */
+export const manette = (geste: 'avant' | 'apres' | 'direct') => demander('/api/manette', { geste });
